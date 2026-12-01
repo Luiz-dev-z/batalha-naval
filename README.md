@@ -40,11 +40,12 @@ Recursos visuais implementados:
 * Validação das entradas do usuário.
 
 ##  Como Executar
-1- Baixe ou clone este repositório.
-2- Abra o arquivo do projeto.
-3- Compile e execute o programa.
+1. Clone ou baixe este repositório.
+2. Abra o arquivo `batalha_naval.c` em uma IDE compatível com C.
+3. Compile o código.
+4. Execute o programa no terminal do Windows (CMD).
 
-## Sobre o Projeto
+## Objetivo do Projeto
 Este projeto está sendo desenvolvido como prática de programação em C, com o objetivo de aprimorar conhecimentos em lógica de programação, matrizes, funções, estruturas de controle e manipulação de entradas e saídas no terminal.
 
 Novas funcionalidades serão implementadas gradualmente conforme o desenvolvimento da mecânica do jogo.

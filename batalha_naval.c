@@ -1,5 +1,36 @@
 #include <stdio.h>
 #include <stdlib.h>
+#include <time.h>
+
+typedef struct
+{
+	int tamanho;
+	int linha;
+	int coluna;
+	int orientacao;
+	int acertos;
+} Navio;
+
+typedef struct
+{
+	int numero;
+	int vitoria;
+	int tiros;
+} Partida;
+
+void zerarTabuleiro(int navios[10][10], char jogadas[10][10])
+{
+	int i, j;
+
+	for (i = 0; i < 10; i++)
+	{
+		for (j = 0; j < 10; j++)
+		{
+			navios[i][j] = 0;
+			jogadas[i][j] = ' ';
+		}
+	}
+}
 
 void tabuleiro(char jogadas[10][10])
 {
@@ -60,14 +91,24 @@ void tabuleiro(char jogadas[10][10])
 			
 			else if (i == 2 && j >= 6 && j <= 42 && j % 4 == 2)
 			{
-			    numero = (j - 6) / 4;
+			    numero = (j - 6) / 4 + 1;
 			    printf("%d", numero);
+
+			    if (numero == 10)
+			    {
+			    	j++;
+				}
 			}
-			
+
 			else if (j == 2 && i >= 6 && i <= 42 && i % 4 == 2)
 			{
-			    numero = (i - 6) / 4;
+			    numero = (i - 6) / 4 + 1;
 			    printf("%d", numero);
+
+			    if (numero == 10)
+			    {
+			    	j++;
+				}
 			}
 			
 			else if ((i % 4) == 0)
@@ -132,32 +173,105 @@ int menu()
 	return opcao;
 }
 
-void historico()
+int naviosRestantes(Navio frota[5])
 {
-	int partidas = 0;
-	
-	printf("HISTORICO\n");
-	
-	printf("%d", partidas);
+	int i, restantes = 0;
+
+	for (i = 0; i < 5; i++)
+	{
+		if (frota[i].acertos < frota[i].tamanho)
+		{
+			restantes++;
+		}
+	}
+
+	return restantes;
+}
+
+int partidaAcabou(Navio frota[5])
+{
+	if (naviosRestantes(frota) == 0)
+	{
+		return 1;
+	}
+
+	return 0;
+}
+
+Partida novoJogo(int numero)
+{
+	int navios[10][10];
+	char jogadas[10][10];
+	Navio frota[5];
+	Partida partida;
+	int linha, coluna, tiros = 0, desistiu = 0;
+
+	zerarTabuleiro(navios, jogadas);
+
+	system("color 3f");
+
+	while (!partidaAcabou(frota))
+	{
+		system("cls");
+		printf("\n\n\n");
+		tabuleiro(jogadas);
+		
+		printf("\nTiros: %d   Navios restantes: %d\n", tiros, naviosRestantes(frota));
+		
+		printf("\nDigite a linha (1 a 10) ou 0 para desistir: ");
+		
+		if (linha == 0)
+		{
+			break;
+		}
+		
+		printf("Digite a coluna (1 a 10): ");
+	}
+
+	system("cls");
+	printf("\n\n\n");
+	tabuleiro(jogadas);
+
+	printf("\nPressione ENTER para voltar ao MENU...");
+
+	partida.numero = numero;
+	partida.vitoria = !desistiu;
+	partida.tiros = tiros;
+
+	return partida;
+}
+
+void historico(Partida partidas[100], int totalPartidas)
+{
+	int i;
+
+	printf("HISTORICO\n\n");
+
+	if (totalPartidas == 0)
+	{
+		printf("Nenhuma partida registrada\n");
+	}
+
+	for (i = 0; i < totalPartidas; i++)
+	{
+		if (partidas[i].vitoria)
+		{
+			printf("Partida %d - Vitoria - %d tiros\n", partidas[i].numero, partidas[i].tiros);
+		}
+		else
+		{
+			printf("Partida %d - Desistencia - %d tiros\n", partidas[i].numero, partidas[i].tiros);
+		}
+	}
 }
 
 int main()
 {
-	char jogadas[10][10] = 
-	{
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '},
-	{' ',' ',' ',' ',' ',' ',' ',' ',' ',' '}
-	};
-	int linha, coluna, opcao, jogada = 0, sair;
-	char bomba = '*';
+	
+	Partida partidas[100];
+	int opcao, totalPartidas = 0;
+
+	srand(time(NULL));
 	
 	do
 	{
@@ -167,23 +281,10 @@ int main()
 		{
 			case 1:
 			{
-				system("cls");
-				system("color 3f");
-				printf("\n\n\n");
-				
-				tabuleiro(jogadas);
-				
-				while (jogada < 100)
+				if (totalPartidas < 100)
 				{
-					printf("\n\nDigite o numero da linha e da coluna respectivamente: ");
-					scanf("%d %d", &linha, &coluna);
-									
-					jogadas[linha][coluna] = bomba;
-						
-					system("cls");
-					tabuleiro(jogadas);
-					
-					jogada++;	
+					partidas[totalPartidas] = novoJogo(totalPartidas + 1);
+					totalPartidas++;
 				}
 				break;
 			}
@@ -194,17 +295,10 @@ int main()
 				system("color 8f");
 				printf("\n");
 				
-				historico();
+				historico(partidas, totalPartidas);
 				
-				printf("\nDigite 3 para sair do HISTORICO e voltar para MENU: ");
-				scanf("%d", &sair);
-				
-				if (sair == 3)
-				{
-					system("cls");
-					break;
-				}
-				
+				printf("\nPressione ENTER para voltar ao MENU...");
+
 				break;
 			}
 		}

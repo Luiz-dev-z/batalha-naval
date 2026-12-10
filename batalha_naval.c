@@ -97,6 +97,26 @@ void sortearNavios(int navios[10][10], Navio frota[5])
 	}
 }
 
+int validacaoNumeroInt()
+{
+	int numero;
+
+	while(scanf("%d", &numero) != 1)
+	{
+		printf("\nOpcao invalida! Digite novamente: ");
+		while(getchar() != '\n');
+	}
+
+	if (numero < 0)
+	{
+		printf("\nOpcao invalida! Digite novamente: ");
+		while(getchar() != '\n');
+		return validacaoNumeroInt();
+	}
+
+	return numero;
+}
+
 void tabuleiro(char jogadas[10][10])
 {
 	int i, j, l, c, numero;
@@ -232,12 +252,13 @@ int menu()
 	printf("\n                                                                    3- Sair");
 	printf("\n\n                                                                  \xc0\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xc4\xd9\n\n");
 	
-	scanf("%d", &opcao);
-	
+
+	opcao = validacaoNumeroInt();
+
 	while (opcao < 1 || opcao > 3)
 	{
 		printf("\nOpcao invalida!\nDigite 1, 2 ou 3: ");
-		scanf("%d", &opcao);
+		opcao = validacaoNumeroInt();
 	}
 	
 	printf("\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n");
@@ -388,7 +409,7 @@ Partida novoJogo(int numero)
 		}
 		
 		printf("\nDigite a linha (1 a 10) ou 0 para desistir: ");
-		scanf("%d", &linha);
+		linha = validacaoNumeroInt();
 		
 		if (linha == 0)
 		{
@@ -397,7 +418,7 @@ Partida novoJogo(int numero)
 		}
 		
 		printf("Digite a coluna (1 a 10): ");
-		scanf("%d", &coluna);
+		coluna = validacaoNumeroInt();
 		
 		if (linha < 1 || linha > 10 || coluna < 1 || coluna > 10)
 		{
